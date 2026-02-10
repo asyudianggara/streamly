@@ -44,6 +44,15 @@ npm run dev
 
 ---
 
+## 🗄️ Database Details
+
+- **Type:** MySQL (XAMPP)
+- **Database name:** streamly
+- **How it's created:** run `npm run dev` in `backend` or execute `backend/setup-db.js` / `backend/setup-mysql.sql`
+- **Test account:** `test@streamly.com` / `Test123456!`
+
+---
+
 ## 📚 Dokumentasi Lengkap
 
 - **Detail Setup:** [LOCAL_SETUP_WINDOWS.md](./LOCAL_SETUP_WINDOWS.md) ← Baca ini!

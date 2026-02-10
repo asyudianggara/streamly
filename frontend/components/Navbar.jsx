@@ -18,8 +18,8 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="bg-dark border-b border-gray-700 fixed top-0 w-full z-50">
-      <div className="max-w-7xl mx-auto px-6 md:px-12 flex justify-between items-center py-4">
+    <nav className="bg-dark border-b border-gray-700 fixed top-0 w-full z-50 h-16">
+      <div className="max-w-7xl mx-auto px-4 md:px-12 flex justify-between items-center h-full">
         <Link href="/" className="flex items-center gap-2">
           <span className="text-red-600 font-bold text-2xl">▶ STREAMLY</span>
         </Link>

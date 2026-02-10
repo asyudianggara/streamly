@@ -18,20 +18,20 @@ export default function Home() {
   return (
     <div className="min-h-screen bg-dark text-white">
       {/* Hero Section */}
-      <section className="px-6 md:px-12 py-24 md:py-40 max-w-7xl mx-auto">
-        <div className="max-w-3xl mb-16">
-          <h1 className="text-6xl md:text-7xl font-bold mb-6">
+      <section className="px-6 md:px-12 py-16 md:py-32">
+        <div className="max-w-4xl mx-auto text-center">
+          <h1 className="text-5xl md:text-7xl font-bold mb-6">
             Welcome to <span className="text-red-600">STREAMLY</span>
           </h1>
-          <p className="text-xl md:text-2xl text-gray-300 mb-4">
+          <p className="text-lg md:text-2xl text-gray-300 mb-6">
             Discover and stream professional, legal video content
           </p>
-          <p className="text-lg text-gray-400 mb-8">
+          <p className="text-base md:text-lg text-gray-400 mb-10 max-w-2xl mx-auto">
             From indie films to creative commons content — all legal, all
             high-quality. No piracy, just pure entertainment.
           </p>
 
-          <div className="flex gap-4 flex-wrap">
+          <div className="flex gap-4 justify-center flex-wrap">
             <Link href="/register" className="btn-primary">
               Get Started
             </Link>
@@ -49,29 +49,34 @@ export default function Home() {
             Why Choose STREAMLY?
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {[
-            {
-              title: "Legal Content",
-              description: "All videos are legally licensed. No piracy, ever.",
-              icon: "✓",
-            },
-            {
-              title: "High Quality",
-              description: "Stream in 4K using Vimeo infrastructure",
-              icon: "▶",
-            },
-            {
-              title: "Personalized",
-              description: "Smart recommendations based on your taste",
-              icon: "★",
-            },
-          ].map((feature, i) => (
-            <div key={i} className="p-8 bg-dark rounded-lg border border-gray-700">
-              <div className="text-4xl text-red-600 mb-4">{feature.icon}</div>
-              <h3 className="text-2xl font-bold mb-2">{feature.title}</h3>
-              <p className="text-gray-400">{feature.description}</p>
-            </div>
-          ))}
+            {[
+              {
+                title: "Legal Content",
+                description:
+                  "All videos are legally licensed. No piracy, ever.",
+                icon: "✓",
+              },
+              {
+                title: "High Quality",
+                description: "Stream in 4K using Vimeo infrastructure",
+                icon: "▶",
+              },
+              {
+                title: "Personalized",
+                description: "Smart recommendations based on your taste",
+                icon: "★",
+              },
+            ].map((feature, i) => (
+              <div
+                key={i}
+                className="p-8 bg-dark rounded-lg border border-gray-700"
+              >
+                <div className="text-4xl text-red-600 mb-4">{feature.icon}</div>
+                <h3 className="text-2xl font-bold mb-2">{feature.title}</h3>
+                <p className="text-gray-400">{feature.description}</p>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 
