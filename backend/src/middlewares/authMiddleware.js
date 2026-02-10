@@ -3,7 +3,6 @@ const {
   verifyRefreshToken,
   generateAccessToken,
 } = require("../utils/tokenUtils");
-const User = require("../models/User");
 
 // Middleware untuk memverifikasi JWT token
 const authMiddleware = async (req, res, next) => {

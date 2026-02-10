@@ -1,212 +1,157 @@
-const Movie = require("../models/Movie");
+// Movie Controller - MySQL Version
+const { query } = require("../utils/db-helper");
 
-// Get all movies with pagination and filtering
-const getAllMovies = async (req, res) => {
+// Get All Movies
+exports.getAllMovies = async (req, res) => {
   try {
-    const { page = 1, limit = 10, genre, search, isPremium } = req.query;
-    const skip = (page - 1) * limit;
-
-    let filter = { isActive: true };
-
-    if (genre) {
-      filter.genre = { $in: genre.split(",") };
-    }
-
-    if (search) {
-      filter.$text = { $search: search };
-    }
-
-    if (isPremium !== undefined) {
-      filter.isPremium = isPremium === "true";
-    }
-
-    const movies = await Movie.find(filter)
-      .skip(skip)
-      .limit(parseInt(limit))
-      .sort({ createdAt: -1 });
-
-    const total = await Movie.countDocuments(filter);
-
-    res.json({
-      data: movies,
-      pagination: {
-        total,
-        page: parseInt(page),
-        limit: parseInt(limit),
-        pages: Math.ceil(total / limit),
-      },
-    });
+    const movies = await query("SELECT * FROM movies ORDER BY createdAt DESC");
+    res.json(movies);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ message: error.message });
   }
 };
 
-// Get movie by ID
-const getMovieById = async (req, res) => {
+// Get Movie by ID
+exports.getMovieById = async (req, res) => {
   try {
-    const movie = await Movie.findById(req.params.id);
+    const { id } = req.params;
 
-    if (!movie) {
-      return res.status(404).json({ error: "Movie not found" });
+    const movies = await query("SELECT * FROM movies WHERE id = ?", [id]);
+    if (movies.length === 0) {
+      return res.status(404).json({ message: "Movie not found" });
     }
 
-    // Increment views
-    movie.views += 1;
-    await movie.save();
-
-    res.json(movie);
+    res.json(movies[0]);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ message: error.message });
   }
 };
 
-// Get movies by genre
-const getMoviesByGenre = async (req, res) => {
+// Get Movies by Genre
+exports.getMoviesByGenre = async (req, res) => {
   try {
     const { genre } = req.params;
-    const { page = 1, limit = 10 } = req.query;
-    const skip = (page - 1) * limit;
 
-    const movies = await Movie.find({
-      genre: genre,
-      isActive: true,
-    })
-      .skip(skip)
-      .limit(parseInt(limit))
-      .sort({ createdAt: -1 });
-
-    const total = await Movie.countDocuments({
-      genre: genre,
-      isActive: true,
-    });
-
-    res.json({
-      data: movies,
-      pagination: {
-        total,
-        page: parseInt(page),
-        limit: parseInt(limit),
-        pages: Math.ceil(total / limit),
-      },
-    });
+    const movies = await query(
+      "SELECT * FROM movies WHERE genre LIKE ? ORDER BY rating DESC",
+      [`%${genre}%`],
+    );
+    res.json(movies);
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ message: error.message });
   }
 };
 
-// Create movie (Admin only)
-const createMovie = async (req, res) => {
+// Search Movies
+exports.searchMovies = async (req, res) => {
   try {
+    const { search } = req.query;
+
+    if (!search || search.length < 2) {
+      return res
+        .status(400)
+        .json({ message: "Search term must be at least 2 characters" });
+    }
+
+    const movies = await query(
+      "SELECT * FROM movies WHERE MATCH(title, description) AGAINST(? IN BOOLEAN MODE) OR title LIKE ? LIMIT 20",
+      [search, `%${search}%`],
+    );
+
+    res.json(movies);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// Get Trending Movies
+exports.getTrendingMovies = async (req, res) => {
+  try {
+    const movies = await query(
+      "SELECT * FROM movies ORDER BY views DESC LIMIT 10",
+    );
+    res.json(movies);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// Get Top Rated Movies
+exports.getTopRatedMovies = async (req, res) => {
+  try {
+    const movies = await query(
+      "SELECT * FROM movies ORDER BY rating DESC LIMIT 10",
+    );
+    res.json(movies);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// Get Genres (Distinct)
+exports.getGenres = async (req, res) => {
+  try {
+    const genres = await query(
+      "SELECT DISTINCT genre FROM movies WHERE genre IS NOT NULL AND genre != ''",
+    );
+
+    const genreList = genres.map((g) => g.genre).filter((g) => g);
+    res.json(genreList);
+  } catch (error) {
+    res.status(500).json({ message: error.message });
+  }
+};
+
+// Create Movie (Admin only)
+exports.createMovie = async (req, res) => {
+  try {
+    // Check if admin
+    if (req.user.role !== "admin") {
+      return res.status(403).json({ message: "Only admins can create movies" });
+    }
+
     const {
       title,
       description,
       genre,
       duration,
       releaseYear,
-      vimeoVideoId,
-      thumbnailUrl,
-      posterUrl,
-      director,
-      cast,
-      rating,
       isPremium,
+      rating,
     } = req.body;
 
-    const movie = new Movie({
-      title,
-      description,
-      genre: Array.isArray(genre) ? genre : [genre],
-      duration,
-      releaseYear,
-      vimeoVideoId,
-      thumbnailUrl,
-      posterUrl,
-      director,
-      cast,
-      rating,
-      isPremium,
-    });
+    if (!title) {
+      return res.status(400).json({ message: "Title required" });
+    }
 
-    await movie.save();
-
-    res.status(201).json({
-      message: "Movie created successfully",
-      movie,
-    });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-};
-
-// Update movie (Admin only)
-const updateMovie = async (req, res) => {
-  try {
-    const { id } = req.params;
-    const updates = req.body;
-
-    const movie = await Movie.findByIdAndUpdate(
-      id,
-      { ...updates, updatedAt: Date.now() },
-      { new: true, runValidators: true },
+    await query(
+      "INSERT INTO movies (title, description, genre, duration, releaseYear, isPremium, rating) VALUES (?, ?, ?, ?, ?, ?, ?)",
+      [
+        title,
+        description || "",
+        genre || "General",
+        duration || 0,
+        releaseYear || new Date().getFullYear(),
+        isPremium || FALSE,
+        rating || 0,
+      ],
     );
 
-    if (!movie) {
-      return res.status(404).json({ error: "Movie not found" });
-    }
-
-    res.json({
-      message: "Movie updated successfully",
-      movie,
-    });
+    res.status(201).json({ message: "Movie created successfully" });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ message: error.message });
   }
 };
 
-// Delete movie (Admin only)
-const deleteMovie = async (req, res) => {
+// Increment Views
+exports.incrementViews = async (req, res) => {
   try {
     const { id } = req.params;
 
-    const movie = await Movie.findByIdAndDelete(id);
+    await query("UPDATE movies SET views = views + 1 WHERE id = ?", [id]);
 
-    if (!movie) {
-      return res.status(404).json({ error: "Movie not found" });
-    }
-
-    res.json({ message: "Movie deleted successfully" });
+    res.json({ message: "Views incremented" });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ message: error.message });
   }
-};
-
-// Get movie genres
-const getGenres = async (req, res) => {
-  try {
-    const genres = [
-      "action",
-      "comedy",
-      "drama",
-      "horror",
-      "romance",
-      "thriller",
-      "sci-fi",
-      "animation",
-      "documentary",
-      "indie",
-    ];
-    res.json({ genres });
-  } catch (error) {
-    res.status(500).json({ error: error.message });
-  }
-};
-
-module.exports = {
-  getAllMovies,
-  getMovieById,
-  getMoviesByGenre,
-  createMovie,
-  updateMovie,
-  deleteMovie,
-  getGenres,
 };

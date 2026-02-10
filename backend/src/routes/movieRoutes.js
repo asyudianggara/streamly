@@ -9,12 +9,14 @@ const {
 // Public routes
 router.get("/", movieController.getAllMovies);
 router.get("/genres", movieController.getGenres);
+router.get("/trending", movieController.getTrendingMovies);
+router.get("/top-rated", movieController.getTopRatedMovies);
+router.get("/search", movieController.searchMovies);
 router.get("/genre/:genre", movieController.getMoviesByGenre);
 router.get("/:id", movieController.getMovieById);
 
-// Admin only routes (future: implement admin role check)
-router.post("/", movieController.createMovie);
-router.put("/:id", movieController.updateMovie);
-router.delete("/:id", movieController.deleteMovie);
+// Admin only routes
+router.post("/", authMiddleware, movieController.createMovie);
+router.put("/:id/views", movieController.incrementViews);
 
 module.exports = router;

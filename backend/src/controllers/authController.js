@@ -1,154 +1,138 @@
-const User = require("../models/User");
+// Authentication Controller - MySQL Version
+const bcrypt = require("bcryptjs");
+const { query } = require("../utils/db-helper");
 const {
   generateAccessToken,
   generateRefreshToken,
   verifyRefreshToken,
 } = require("../utils/tokenUtils");
 
-// Register user
-const register = async (req, res) => {
+// Register
+exports.register = async (req, res) => {
   try {
-    const { username, email, password, passwordConfirm } = req.body;
+    const { username, email, password, confirmPassword } = req.body;
 
     // Validation
-    if (!username || !email || !password || !passwordConfirm) {
-      return res.status(400).json({ error: "All fields are required" });
+    if (!username || !email || !password || !confirmPassword) {
+      return res.status(400).json({ message: "All fields required" });
     }
 
-    if (password !== passwordConfirm) {
-      return res.status(400).json({ error: "Passwords do not match" });
+    if (password !== confirmPassword) {
+      return res.status(400).json({ message: "Passwords do not match" });
+    }
+
+    if (password.length < 6) {
+      return res
+        .status(400)
+        .json({ message: "Password must be at least 6 characters" });
     }
 
     // Check if user exists
-    const existingUser = await User.findOne({
-      $or: [{ email }, { username }],
-    });
-
-    if (existingUser) {
-      return res.status(400).json({ error: "User already exists" });
+    const existingUsers = await query("SELECT * FROM users WHERE email = ?", [
+      email,
+    ]);
+    if (existingUsers.length > 0) {
+      return res.status(400).json({ message: "Email already registered" });
     }
 
-    // Create new user
-    const newUser = new User({
-      username,
-      email,
-      password,
-      role: "free", // Default role
-    });
+    // Hash password
+    const hashedPassword = await bcrypt.hash(password, 10);
 
-    await newUser.save();
+    // Create user
+    await query(
+      "INSERT INTO users (username, email, password, role) VALUES (?, ?, ?, ?)",
+      [username, email, hashedPassword, "free"],
+    );
 
-    // Generate tokens
-    const accessToken = generateAccessToken(newUser._id, newUser.role);
-    const refreshToken = generateRefreshToken(newUser._id);
-
-    res.status(201).json({
-      message: "User registered successfully",
-      user: {
-        id: newUser._id,
-        username: newUser.username,
-        email: newUser.email,
-        role: newUser.role,
-      },
-      accessToken,
-      refreshToken,
-    });
+    res.status(201).json({ message: "User registered successfully" });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ message: error.message });
   }
 };
 
-// Login user
-const login = async (req, res) => {
+// Login
+exports.login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
     // Validation
     if (!email || !password) {
-      return res.status(400).json({ error: "Email and password are required" });
+      return res.status(400).json({ message: "Email and password required" });
     }
 
-    // Find user and include password field
-    const user = await User.findOne({ email }).select("+password");
-
-    if (!user) {
-      return res.status(401).json({ error: "Invalid email or password" });
+    // Find user
+    const users = await query("SELECT * FROM users WHERE email = ?", [email]);
+    if (users.length === 0) {
+      return res.status(401).json({ message: "Invalid email or password" });
     }
 
-    // Compare passwords
-    const isPasswordValid = await user.comparePassword(password);
+    const user = users[0];
 
+    // Compare password
+    const isPasswordValid = await bcrypt.compare(password, user.password);
     if (!isPasswordValid) {
-      return res.status(401).json({ error: "Invalid email or password" });
+      return res.status(401).json({ message: "Invalid email or password" });
     }
 
     // Generate tokens
-    const accessToken = generateAccessToken(user._id, user.role);
-    const refreshToken = generateRefreshToken(user._id);
+    const accessToken = generateAccessToken(user.id, user.email, user.role);
+    const refreshToken = generateRefreshToken(user.id, user.email);
 
     res.json({
       message: "Login successful",
-      user: {
-        id: user._id,
-        username: user.username,
-        email: user.email,
-        role: user.role,
-      },
       accessToken,
       refreshToken,
+      user: {
+        id: user.id,
+        email: user.email,
+        username: user.username,
+        role: user.role,
+        isPremium: user.isPremium,
+      },
     });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ message: error.message });
   }
 };
 
-// Refresh token
-const refreshAccessToken = async (req, res) => {
+// Refresh Token
+exports.refreshAccessToken = async (req, res) => {
   try {
     const { refreshToken } = req.body;
 
     if (!refreshToken) {
-      return res.status(400).json({ error: "Refresh token is required" });
+      return res.status(400).json({ message: "Refresh token required" });
     }
 
     const decoded = verifyRefreshToken(refreshToken);
-
     if (!decoded) {
       return res
         .status(401)
-        .json({ error: "Invalid or expired refresh token" });
+        .json({ message: "Invalid or expired refresh token" });
     }
 
-    const user = await User.findById(decoded.userId);
-
-    if (!user) {
-      return res.status(401).json({ error: "User not found" });
+    // Generate new access token
+    const users = await query("SELECT * FROM users WHERE id = ?", [
+      decoded.userId,
+    ]);
+    if (users.length === 0) {
+      return res.status(401).json({ message: "User not found" });
     }
 
-    const newAccessToken = generateAccessToken(user._id, user.role);
+    const user = users[0];
+    const newAccessToken = generateAccessToken(user.id, user.email, user.role);
 
-    res.json({
-      accessToken: newAccessToken,
-    });
+    res.json({ accessToken: newAccessToken });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ message: error.message });
   }
 };
 
-// Logout (dapat diimplementasikan dengan blacklist token jika diperlukan)
-const logout = async (req, res) => {
+// Logout
+exports.logout = async (req, res) => {
   try {
-    // Di implementasi sederhana, logout hanya di-handle di client-side
-    // Anda dapat menambahkan blacklist token jika diperlukan
     res.json({ message: "Logout successful" });
   } catch (error) {
-    res.status(500).json({ error: error.message });
+    res.status(500).json({ message: error.message });
   }
-};
-
-module.exports = {
-  register,
-  login,
-  refreshAccessToken,
-  logout,
 };

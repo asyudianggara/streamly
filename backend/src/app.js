@@ -1,13 +1,13 @@
 const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
-const connectDB = require("./src/config/database");
+const { sequelize, testConnection } = require("./config/database-mysql");
 
 // Initialize Express app
 const app = express();
 
-// Connect to MongoDB
-connectDB();
+// Connect to MySQL
+testConnection();
 
 // Middleware
 app.use(
@@ -24,11 +24,8 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Routes
-app.use("/api/auth", require("./src/routes/authRoutes"));
-app.use("/api/movies", require("./src/routes/movieRoutes"));
-app.use("/api/watch-history", require("./src/routes/watchHistoryRoutes"));
-app.use("/api/watchlist", require("./src/routes/watchlistRoutes"));
-app.use("/api/recommendations", require("./src/routes/recommendationRoutes"));
+app.use("/api/auth", require("./routes/authRoutes"));
+app.use("/api/movies", require("./routes/movieRoutes"));
 
 // Health check
 app.get("/api/health", (req, res) => {
