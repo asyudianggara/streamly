@@ -16,17 +16,17 @@ export default function Home() {
   }, [isAuthenticated, router]);
 
   return (
-    <div className="min-h-screen bg-dark text-white">
+    <div className="min-h-screen bg-gray-950 text-white">
       {/* Hero Section */}
-      <section className="px-6 md:px-12 py-16 md:py-32">
+      <section className="px-4 md:px-8 py-16 md:py-32 bg-gray-950">
         <div className="max-w-4xl mx-auto text-center">
-          <h1 className="text-5xl md:text-7xl font-bold mb-6">
+          <h1 className="text-4xl md:text-6xl font-bold mb-6 leading-tight">
             Welcome to <span className="text-red-600">STREAMLY</span>
           </h1>
-          <p className="text-lg md:text-2xl text-gray-300 mb-6">
+          <p className="text-base md:text-xl text-gray-300 mb-6 leading-relaxed">
             Discover and stream professional, legal video content
           </p>
-          <p className="text-base md:text-lg text-gray-400 mb-10 max-w-2xl mx-auto">
+          <p className="text-sm md:text-base text-gray-400 mb-10 max-w-2xl mx-auto leading-relaxed">
             From indie films to creative commons content — all legal, all
             high-quality. No piracy, just pure entertainment.
           </p>
@@ -43,12 +43,12 @@ export default function Home() {
       </section>
 
       {/* Features Section */}
-      <section className="px-6 md:px-12 py-20 bg-darkSecondary">
-        <div className="max-w-7xl mx-auto">
-          <h2 className="text-4xl font-bold mb-12 text-center">
+      <section className="px-4 md:px-8 py-16 md:py-20 bg-gray-900">
+        <div className="max-w-6xl mx-auto">
+          <h2 className="text-3xl md:text-4xl font-bold mb-12 text-center">
             Why Choose STREAMLY?
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8">
             {[
               {
                 title: "Legal Content",
@@ -69,11 +69,15 @@ export default function Home() {
             ].map((feature, i) => (
               <div
                 key={i}
-                className="p-8 bg-dark rounded-lg border border-gray-700"
+                className="p-6 md:p-8 bg-gray-800 rounded-lg border border-gray-700 hover:border-red-600 transition"
               >
                 <div className="text-4xl text-red-600 mb-4">{feature.icon}</div>
-                <h3 className="text-2xl font-bold mb-2">{feature.title}</h3>
-                <p className="text-gray-400">{feature.description}</p>
+                <h3 className="text-xl md:text-2xl font-bold mb-2">
+                  {feature.title}
+                </h3>
+                <p className="text-gray-400 text-sm md:text-base">
+                  {feature.description}
+                </p>
               </div>
             ))}
           </div>
@@ -81,13 +85,15 @@ export default function Home() {
       </section>
 
       {/* CTA Section */}
-      <section className="px-6 md:px-12 py-20 text-center bg-dark">
-        <div className="max-w-7xl mx-auto">
-          <h2 className="text-3xl font-bold mb-6">Ready to watch?</h2>
-          <p className="text-xl text-gray-400 mb-8">
+      <section className="px-4 md:px-8 py-16 md:py-20 text-center bg-gray-950">
+        <div className="max-w-4xl mx-auto">
+          <h2 className="text-3xl md:text-4xl font-bold mb-6">
+            Ready to watch?
+          </h2>
+          <p className="text-base md:text-lg text-gray-400 mb-8">
             Join thousands of users enjoying premium streaming content
           </p>
-          <Link href="/register" className="btn-primary inline-block">
+          <Link href="/register" className="btn-primary">
             Start Your Free Trial
           </Link>
         </div>
