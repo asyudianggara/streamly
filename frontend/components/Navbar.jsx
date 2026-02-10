@@ -18,22 +18,22 @@ export default function Navbar() {
   };
 
   return (
-    <nav className="bg-dark border-b border-darkSecondary fixed top-0 w-full z-50">
-      <div className="container-max flex justify-between items-center py-4">
+    <nav className="bg-dark border-b border-gray-700 fixed top-0 w-full z-50">
+      <div className="max-w-7xl mx-auto px-6 md:px-12 flex justify-between items-center py-4">
         <Link href="/" className="flex items-center gap-2">
-          <span className="text-primary font-bold text-2xl">▶ STREAMLY</span>
+          <span className="text-red-600 font-bold text-2xl">▶ STREAMLY</span>
         </Link>
 
         <div className="hidden md:flex gap-6">
-          <Link href="/home" className="hover:text-primary transition">
+          <Link href="/home" className="hover:text-red-600 transition">
             Home
           </Link>
           {isAuthenticated && (
             <>
-              <Link href="/watchlist" className="hover:text-primary transition">
+              <Link href="/watchlist" className="hover:text-red-600 transition">
                 Watchlist
               </Link>
-              <Link href="/profile" className="hover:text-primary transition">
+              <Link href="/profile" className="hover:text-red-600 transition">
                 Profile
               </Link>
             </>
@@ -45,22 +45,22 @@ export default function Navbar() {
             <div className="relative">
               <button
                 onClick={() => setIsOpen(!isOpen)}
-                className="flex items-center gap-2 hover:text-primary transition"
+                className="flex items-center gap-2 hover:text-red-600 transition"
               >
                 <span>{user?.username}</span>
                 <span>▼</span>
               </button>
               {isOpen && (
-                <div className="absolute right-0 mt-2 w-40 bg-darkSecondary rounded shadow-lg">
+                <div className="absolute right-0 mt-2 w-40 bg-gray-900 rounded shadow-lg">
                   <Link
                     href="/profile"
-                    className="block px-4 py-2 hover:bg-primary"
+                    className="block px-4 py-2 hover:bg-red-600"
                   >
                     Profile
                   </Link>
                   <button
                     onClick={handleLogout}
-                    className="w-full text-left px-4 py-2 hover:bg-primary"
+                    className="w-full text-left px-4 py-2 hover:bg-red-600"
                   >
                     Logout
                   </button>
