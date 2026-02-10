@@ -1,0 +1,8 @@
+/* eslint-disable */
+// Next.js ESLint config
+
+const nextConfig = {
+  extends: ['next/core-web-vitals'],
+};
+
+module.exports = nextConfig;

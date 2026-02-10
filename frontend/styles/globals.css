@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-dark text-white font-sans;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-darkSecondary;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-primary rounded-lg;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  @apply bg-red-600;
+}
+
+/* Custom utilities */
+@layer components {
+  .btn-primary {
+    @apply px-6 py-2 bg-primary text-white rounded font-semibold hover:bg-red-700 transition-colors duration-200;
+  }
+
+  .btn-secondary {
+    @apply px-6 py-2 bg-darkSecondary text-white rounded font-semibold border border-white hover:bg-white hover:text-dark transition-colors duration-200;
+  }
+
+  .card {
+    @apply bg-darkSecondary rounded-lg overflow-hidden;
+  }
+
+  .movie-card {
+    @apply card cursor-pointer group relative overflow-hidden;
+  }
+
+  .movie-card:hover img {
+    @apply scale-110 brightness-75;
+  }
+
+  .container-max {
+    @apply max-w-7xl mx-auto px-4;
+  }
+}
