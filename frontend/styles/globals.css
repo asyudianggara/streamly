@@ -13,48 +13,92 @@ html {
 }
 
 body {
-  @apply bg-dark text-white font-sans;
+  background-color: #141414;
+  color: #ffffff;
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu,
+    Cantarell, sans-serif;
 }
 
 ::-webkit-scrollbar {
   width: 8px;
+  background: #221f1f;
 }
 
 ::-webkit-scrollbar-track {
-  @apply bg-darkSecondary;
+  background: #141414;
 }
 
 ::-webkit-scrollbar-thumb {
-  @apply bg-primary rounded-lg;
+  background: #e50914;
+  border-radius: 4px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  @apply bg-red-600;
+  background: #d40812;
 }
 
-/* Custom utilities */
-@layer components {
-  .btn-primary {
-    @apply px-6 py-2 bg-primary text-white rounded font-semibold hover:bg-red-700 transition-colors duration-200;
-  }
+/* Custom button styles */
+.btn-primary {
+  padding: 12px 24px;
+  background-color: #e50914;
+  color: white;
+  border-radius: 4px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s;
+}
 
-  .btn-secondary {
-    @apply px-6 py-2 bg-darkSecondary text-white rounded font-semibold border border-white hover:bg-white hover:text-dark transition-colors duration-200;
-  }
+.btn-primary:hover {
+  background-color: #d40812;
+}
 
-  .card {
-    @apply bg-darkSecondary rounded-lg overflow-hidden;
-  }
+.btn-secondary {
+  padding: 12px 24px;
+  background-color: #221f1f;
+  color: white;
+  border-radius: 4px;
+  font-weight: 600;
+  border: 1px solid white;
+  cursor: pointer;
+  transition: all 0.2s;
+}
 
-  .movie-card {
-    @apply card cursor-pointer group relative overflow-hidden;
-  }
+.btn-secondary:hover {
+  background-color: white;
+  color: #141414;
+}
 
-  .movie-card:hover img {
-    @apply scale-110 brightness-75;
-  }
+/* Movie card styles */
+.movie-card {
+  background-color: #221f1f;
+  border-radius: 8px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.3s;
+}
 
-  .container-max {
-    @apply max-w-7xl mx-auto px-4;
-  }
+.movie-card:hover {
+  transform: scale(1.05);
+}
+
+/* Form styles */
+input,
+textarea,
+select {
+  background-color: #221f1f;
+  color: white;
+  border: 1px solid #444;
+  border-radius: 4px;
+  padding: 10px;
+  font-size: 14px;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: none;
+  border-color: #e50914;
+  box-shadow: 0 0 0 2px rgba(229, 9, 20, 0.2);
 }

@@ -1,8 +1,11 @@
-const withTailwindcss = require("tailwindcss/cjs");
-
 /** @type {import('tailwindcss').Config} */
-module.exports = withTailwindcss({
-  content: ["./app/**/*.{js,ts,jsx,tsx}", "./components/**/*.{js,ts,jsx,tsx}"],
+module.exports = {
+  darkMode: "class",
+  content: [
+    "./app/**/*.{js,ts,jsx,tsx}",
+    "./components/**/*.{js,ts,jsx,tsx}",
+    "./pages/**/*.{js,ts,jsx,tsx}",
+  ],
   theme: {
     extend: {
       colors: {
@@ -13,4 +16,4 @@ module.exports = withTailwindcss({
     },
   },
   plugins: [],
-});
+};
